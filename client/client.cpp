@@ -2,7 +2,7 @@
 //
 // Збірка:
 //   g++ -std=c++17 -Wall -Wextra -pthread -Icommon \
-//       client/main.cpp common/line_io.cpp -o client_app
+//       client/client.cpp common/line_io.cpp -o client_app
 //
 // Використовує common/line_io.h:
 //   bool write_all(int fd, const std::string& data);
