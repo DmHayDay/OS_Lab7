@@ -31,3 +31,7 @@ test_job_table
 *.exe
 *.out
 *.app
+
+test_sim
+usage
+journal_*.csv
