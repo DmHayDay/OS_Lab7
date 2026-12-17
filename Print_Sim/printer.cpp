@@ -76,3 +76,59 @@ void worker(Printer* p) {
         p->busy = false;
         lk.unlock();
         g_on_event("DONE;" + p->name + ";" + job);
+
+        lk.lock();
+    }
+}
+
+}  // namespace
+
+bool start_printers(EventFn on_event) {
+    if (g_running) return false;
+
+    g_csv.open("print.csv", std::ios::trunc);
+    if (!g_csv.is_open()) {
+        std::fprintf(stderr, "[printer_sim] не вдалося створити print.csv\n");
+        return false;
+    }
+    g_csv << "id,printer,pid,pages,start_ms,end_ms,state\n";
+    g_csv.flush();
+
+    g_on_event = std::move(on_event);
+    g_epoch = std::chrono::steady_clock::now();
+    g_printers[0].name = "P1";
+    g_printers[1].name = "P2";
+    for (auto& p : g_printers) p.th = std::thread(worker, &p);
+    g_running = true;
+    return true;
+}
+
+bool submit_job(const std::string& printer, const std::string& job_id, int pages) {
+    if (!g_running) return false;
+    for (auto& p : g_printers) {
+        if (p.name != printer) continue;
+        std::lock_guard<std::mutex> lk(p.m);
+        if (p.busy || p.stop) return false;   // зайнятий або зупиняється
+        p.job = job_id;
+        p.pages = pages;
+        p.busy = true;
+        p.cv.notify_one();
+        return true;
+    }
+    return false;                             // невідомий принтер
+}
+
+void stop_printers() {
+    if (!g_running) return;
+    for (auto& p : g_printers) {
+        {
+            std::lock_guard<std::mutex> lk(p.m);
+            p.stop = true;
+        }
+        p.cv.notify_one();
+    }
+    // Поточний друк доходить до кінця: worker надішле DONE, потім вийде.
+    for (auto& p : g_printers) p.th.join();
+    g_csv.close();
+    g_running = false;
+}
