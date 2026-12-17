@@ -19,6 +19,9 @@ bool read_line(int fd, std::string& buffer, std::string& line, std::size_t max_l
         if (pos != std::string::npos) {          // є повний рядок
             if (pos + 1 > max_len) return false;
             line = buffer.substr(0, pos);
+            if (!line.empty() && line.back() == '\r') {
+                line.pop_back();                 // прибираємо CR, якщо рядок закінчувався на CRLF
+            }
             buffer.erase(0, pos + 1);            // залишок чекає наступного виклику
             return true;
         }
