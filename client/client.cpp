@@ -1,4 +1,4 @@
-// client/main.cpp: клієнт PrintQueue, лабораторна №7, варіант 3.
+// client/client.cpp: клієнт PrintQueue, лабораторна №7, варіант 3.
 //
 // Збірка:
 //   g++ -std=c++17 -Wall -Wextra -pthread -Icommon \
